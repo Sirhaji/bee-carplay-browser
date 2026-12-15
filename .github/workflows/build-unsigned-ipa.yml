@@ -87,7 +87,7 @@ jobs:
               -sdk iphoneos \
               -archivePath "$RUNNER_TEMP/Bee.xcarchive" \
               archive \
-              IPHONEOS_DEPLOYMENT_TARGET=15.4 \
+              IPHONEOS_DEPLOYMENT_TARGET=16.0 \
               CODE_SIGN_IDENTITY="" \
               CODE_SIGNING_REQUIRED=NO \
               CODE_SIGNING_ALLOWED=NO \
@@ -101,7 +101,7 @@ jobs:
               -sdk iphoneos \
               -archivePath "$RUNNER_TEMP/Bee.xcarchive" \
               archive \
-              IPHONEOS_DEPLOYMENT_TARGET=15.4 \
+              IPHONEOS_DEPLOYMENT_TARGET=16.0 \
               CODE_SIGN_IDENTITY="" \
               CODE_SIGNING_REQUIRED=NO \
               CODE_SIGNING_ALLOWED=NO \

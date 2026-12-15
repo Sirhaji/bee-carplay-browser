@@ -13,8 +13,8 @@ if (-not (Test-Path $pbxPath)) {
 
 $pbx = Get-Content $pbxPath -Raw
 
-# 1. Force minimum deployment target to iOS 15.4 (required by Capacitor 9.2.0 APIs)
-$pbx = [regex]::Replace($pbx, 'IPHONEOS_DEPLOYMENT_TARGET = [0-9]+\.[0-9]+;', 'IPHONEOS_DEPLOYMENT_TARGET = 15.4;')
+# 1. Force minimum deployment target to iOS 16.0 (required by Capacitor 9.2.0 APIs)
+$pbx = [regex]::Replace($pbx, 'IPHONEOS_DEPLOYMENT_TARGET = [0-9]+\.[0-9]+;', 'IPHONEOS_DEPLOYMENT_TARGET = 16.0;')
 
 # 2. Deterministic 24-char Xcode IDs for Bee Swift files
 $filesToRegister = @(
@@ -48,4 +48,4 @@ if ($EntitlementMode -eq "carplay-canvas") {
 }
 
 Set-Content -Path $pbxPath -Value $pbx -NoNewline
-Write-Host "[PASS] project.pbxproj updated (IPHONEOS_DEPLOYMENT_TARGET = 15.4)." -ForegroundColor Green
+Write-Host "[PASS] project.pbxproj updated (IPHONEOS_DEPLOYMENT_TARGET = 16.0)." -ForegroundColor Green
