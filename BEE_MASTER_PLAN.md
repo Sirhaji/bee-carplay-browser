@@ -30,7 +30,7 @@
 | 1 | Web App UI & CarPlay UX Design | PASSED | 2026-12-15 | React/Vite/Tailwind UI, Vitest (4/4), Playwright E2E (5/5), typecheck, lint, build all passed |
 | 2 | Browser Engine & YouTube Default Loader | PASSED | 2026-12-15 | Bridge wired into App, sanitization, bookmark persistence, offline recovery, tests pass |
 | 3 | Capacitor iOS Conversion | PASSED | 2026-12-15 | Capacitor installed, ios/ generated, sync + patch passed |
-| 4 | Native Swift CarPlay Scene & WKWebView | NOT_STARTED | — | — |
+| 4 | Native Swift CarPlay Scene & WKWebView | PASSED | 2026-12-15 | Swift files installed, Info.plist merged, deployment target 15.0 |
 | 5 | GitHub Actions Unsigned IPA Pipeline | NOT_STARTED | — | — |
 | 6 | Sideload Deployment & Final Release | NOT_STARTED | — | — |
 
