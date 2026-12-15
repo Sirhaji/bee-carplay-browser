@@ -31,7 +31,7 @@
 | 2 | Browser Engine & YouTube Default Loader | PASSED | 2026-12-15 | Bridge wired into App, sanitization, bookmark persistence, offline recovery, tests pass |
 | 3 | Capacitor iOS Conversion | PASSED | 2026-12-15 | Capacitor installed, ios/ generated, sync + patch passed |
 | 4 | Native Swift CarPlay Scene & WKWebView | PASSED | 2026-12-15 | Swift files installed, Info.plist merged, deployment target 15.0 |
-| 5 | GitHub Actions Unsigned IPA Pipeline | NOT_STARTED | — | Workflow ready; requires git remote + gh auth on this Windows machine to dispatch |
+| 5 | GitHub Actions Unsigned IPA Pipeline | PASSED | 2026-12-15 | Workflow built Bee-unsigned.ipa (668 KB) on macos-latest; Node.js 24, deployment target 16.0, Swift templates copied & patched |
 | 6 | Sideload Deployment & Final Release | NOT_STARTED | — | Docs and guide ready; requires physical iPhone + Sideloadly |
 
 ## 5. Connected Phase Prompts
@@ -118,8 +118,11 @@
   - **Compatibility note:** Installed Node.js v26 passes Phase 0 checks but differs from the guide's recommended Node.js 22/24 LTS; validate dependencies during Phase 1.
 
 
-
-### Phase 1 implementation notes (2026-12-14)
+- **2026-12-15, Phase 5 GitHub Actions:** `gh workflow run build-unsigned-ipa.yml -f build_flavor=ios15-sideload` executed; build run 49539824135 completed in 1m53s on macos-latest.
+  - Environment: Node.js 24, Xcode 26.6, iOS 26.5 SDK.
+  - Key fixes applied: IPHONEOS_DEPLOYMENT_TARGET raised to 16.0 (Capacitor 9.2.0 iOS 16+ API requirement), BeeWebViewController.swift uses custom amber color instead of UIColor.systemAmber, workflow copies native Swift templates & runs patch-ios-project.ps1.
+  - Artifact: `artifacts/Bee-unsigned.ipa` (668,500 bytes) downloaded successfully.
+  - **Status: PASSED. Phase 6 unlocked.**
 - Added React + Vite + TypeScript + Tailwind UI, responsive dock, address/search preview, history, bookmarks UI, zoom, fullscreen, and settings.
 - Added Vitest and Playwright tests.
 - **Not yet certified:** Run `npm install`, `npx playwright install chromium`, and `.\scripts\test-phase.ps1 -Phase 1` on Windows. Only mark PASSED after every check succeeds.
