@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Web build & test artifacts
+dist/
+dist-ssr/
+coverage/
+playwright-report/
+test-results/
+*.local
+
+# Generated Capacitor / Xcode build outputs (keep ios/ source once generated in Phase 3)
+ios/App/App/public/
+ios/App/Pods/
+ios/App/build/
+DerivedData/
+*.xcarchive
+*.ipa
+artifacts/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

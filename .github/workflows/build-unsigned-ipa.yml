@@ -1,0 +1,103 @@
+name: Build Unsigned IPA (Project Bee)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_flavor:
+        description: "Target iOS & CarPlay Entitlement Flavor"
+        required: true
+        default: "ios15-sideload"
+        type: choice
+        options:
+          - ios15-sideload
+          - ios15-18-carplay-canvas
+          - ios26-carplay-video
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Install CocoaPods (if Podfile exists)
+        run: |
+          if [ -f "ios/App/Podfile" ]; then
+            cd ios/App && pod install && cd ../..
+          fi
+
+      - name: Apply selected entitlements flavor
+        run: |
+          FLAVOR="${{ github.event.inputs.build_flavor || 'ios15-sideload' }}"
+          rm -f ios/App/App/App.entitlements
+          if [ "$FLAVOR" = "ios15-18-carplay-canvas" ]; then
+            cp ios-native-templates/Entitlements-CarPlay-Canvas.plist ios/App/App/App.entitlements
+          elif [ "$FLAVOR" = "ios26-carplay-video" ]; then
+            cp ios-native-templates/Entitlements-iOS26-Video.plist ios/App/App/App.entitlements
+          fi
+
+      - name: Build unsigned xcarchive
+        run: |
+          ENT_FLAG=""
+          if [ -f "ios/App/App/App.entitlements" ]; then
+            ENT_FLAG="CODE_SIGN_ENTITLEMENTS=App/App.entitlements"
+          fi
+
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -archivePath "$RUNNER_TEMP/Bee.xcarchive" \
+              archive \
+              IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              $ENT_FLAG
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -archivePath "$RUNNER_TEMP/Bee.xcarchive" \
+              archive \
+              IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              $ENT_FLAG
+          fi
+
+      - name: Package Payload into Bee-unsigned.ipa
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa_stage/Payload"
+          cp -R "$RUNNER_TEMP/Bee.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/ipa_stage/Payload/"
+          cd "$RUNNER_TEMP/ipa_stage"
+          zip -r "$GITHUB_WORKSPACE/Bee-unsigned.ipa" Payload
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bee-unsigned-${{ github.event.inputs.build_flavor || 'ios15-sideload' }}
+          path: Bee-unsigned.ipa
+          retention-days: 30
