@@ -31,8 +31,8 @@
 | 2 | Browser Engine & YouTube Default Loader | PASSED | 2026-12-15 | Bridge wired into App, sanitization, bookmark persistence, offline recovery, tests pass |
 | 3 | Capacitor iOS Conversion | PASSED | 2026-12-15 | Capacitor installed, ios/ generated, sync + patch passed |
 | 4 | Native Swift CarPlay Scene & WKWebView | PASSED | 2026-12-15 | Swift files installed, Info.plist merged, deployment target 15.0 |
-| 5 | GitHub Actions Unsigned IPA Pipeline | NOT_STARTED | — | — |
-| 6 | Sideload Deployment & Final Release | NOT_STARTED | — | — |
+| 5 | GitHub Actions Unsigned IPA Pipeline | NOT_STARTED | — | Workflow ready; requires git remote + gh auth on this Windows machine to dispatch |
+| 6 | Sideload Deployment & Final Release | NOT_STARTED | — | Docs and guide ready; requires physical iPhone + Sideloadly |
 
 ## 5. Connected Phase Prompts
 

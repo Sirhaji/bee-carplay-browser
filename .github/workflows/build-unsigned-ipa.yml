@@ -37,6 +37,14 @@ jobs:
       - name: Sync Capacitor iOS
         run: npx cap sync ios
 
+      - name: Resolve Swift Packages
+        run: |
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -resolvePackageDependencies
+          else
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -resolvePackageDependencies
+          fi
+
       - name: Install CocoaPods (if Podfile exists)
         run: |
           if [ -f "ios/App/Podfile" ]; then
