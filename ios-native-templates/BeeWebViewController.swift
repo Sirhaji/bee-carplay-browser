@@ -2,6 +2,9 @@ import UIKit
 import WebKit
 import AVFoundation
 
+// Custom amber color for iOS < 16 compatibility
+private let beeAmber = UIColor(red: 1.0, green: 0.76, blue: 0.0, alpha: 1.0)
+
 @objc(BeeWebViewController)
 public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     public static let defaultHomeURL = URL(string: "https://www.youtube.com")!
@@ -66,11 +69,11 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
         dockStack.backgroundColor = UIColor(white: 0.08, alpha: 0.92)
         dockStack.layer.cornerRadius = 14
         dockStack.layer.borderWidth = 1
-        dockStack.layer.borderColor = UIColor.systemAmber.withAlphaComponent(0.6).cgColor
+        dockStack.layer.borderColor = beeAmber.withAlphaComponent(0.6).cgColor
         dockStack.layoutMargins = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         dockStack.isLayoutMarginsRelativeArrangement = true
 
-        let homeBtn = makeDockButton(symbol: "house.fill", tint: .systemAmber, action: #selector(loadHome))
+        let homeBtn = makeDockButton(symbol: "house.fill", tint: beeAmber, action: #selector(loadHome))
         let backBtn = makeDockButton(symbol: "chevron.left", tint: .white, action: #selector(goBack))
         let fwdBtn  = makeDockButton(symbol: "chevron.right", tint: .white, action: #selector(goForward))
         let relBtn  = makeDockButton(symbol: "arrow.clockwise", tint: .white, action: #selector(reloadPage))
@@ -79,7 +82,7 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
 
         collapseButton.translatesAutoresizingMaskIntoConstraints = false
         collapseButton.setImage(UIImage(systemName: "eye.slash.fill"), for: .normal)
-        collapseButton.tintColor = .systemAmber
+        collapseButton.tintColor = beeAmber
         collapseButton.backgroundColor = UIColor(white: 0.08, alpha: 0.92)
         collapseButton.layer.cornerRadius = 22
         collapseButton.addTarget(self, action: #selector(toggleDock), for: .touchUpInside)
