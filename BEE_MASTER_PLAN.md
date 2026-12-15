@@ -28,7 +28,7 @@
 | :---: | :--- | :--- | :--- | :--- |
 | 0 | Workspace & Master MD Bootstrap | PASSED | 2026-12-14 | Windows bootstrap and all 7 Phase 0 gate checks passed twice; Phase 1 unlocked |
 | 1 | Web App UI & CarPlay UX Design | PASSED | 2026-12-15 | React/Vite/Tailwind UI, Vitest (4/4), Playwright E2E (5/5), typecheck, lint, build all passed |
-| 2 | Browser Engine & YouTube Default Loader | NOT_STARTED | — | — |
+| 2 | Browser Engine & YouTube Default Loader | PASSED | 2026-12-15 | Bridge wired into App, sanitization, bookmark persistence, offline recovery, tests pass |
 | 3 | Capacitor iOS Conversion | NOT_STARTED | — | — |
 | 4 | Native Swift CarPlay Scene & WKWebView | NOT_STARTED | — | — |
 | 5 | GitHub Actions Unsigned IPA Pipeline | NOT_STARTED | — | — |
