@@ -43,6 +43,12 @@ jobs:
       - name: Sync Capacitor iOS
         run: npx cap sync ios
 
+      - name: Copy native Swift templates & patch Xcode project
+        run: |
+          cp ios-native-templates/BeeWebViewController.swift ios/App/App/
+          cp ios-native-templates/CarPlaySceneDelegate.swift ios/App/App/
+          pwsh scripts/patch-ios-project.ps1 -EntitlementMode none
+
       - name: Resolve Swift Packages
         run: |
           if [ -d "ios/App/App.xcworkspace" ]; then
