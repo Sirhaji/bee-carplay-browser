@@ -67,6 +67,9 @@ jobs:
             cp ios-native-templates/Entitlements-iOS26-Video.plist ios/App/App/App.entitlements
           fi
 
+      - name: Debug - List iOS files
+        run: ls -la ios/App/
+
       - name: Build unsigned xcarchive
         run: |
           ENT_FLAG=""
@@ -74,7 +77,9 @@ jobs:
             ENT_FLAG="CODE_SIGN_ENTITLEMENTS=App/App.entitlements"
           fi
 
+          echo "=== Checking for workspace ==="
           if [ -d "ios/App/App.xcworkspace" ]; then
+            echo "Workspace found"
             xcodebuild \
               -workspace ios/App/App.xcworkspace \
               -scheme App \
@@ -88,6 +93,7 @@ jobs:
               CODE_SIGNING_ALLOWED=NO \
               $ENT_FLAG
           else
+            echo "No workspace, using project file"
             xcodebuild \
               -project ios/App/App.xcodeproj \
               -scheme App \
