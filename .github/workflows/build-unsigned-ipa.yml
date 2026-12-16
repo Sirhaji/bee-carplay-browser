@@ -76,6 +76,7 @@ jobs:
           rm -f ios/App/App/App.entitlements
           if [ "$FLAVOR" = "ios15-18-carplay-canvas" ]; then
             cp ios-native-templates/Entitlements-CarPlay-Canvas.plist ios/App/App/App.entitlements
+            cp ios-native-templates/Info.plist.carplay-canvas ios/App/App/Info.plist
           elif [ "$FLAVOR" = "ios26-carplay-video" ]; then
             cp ios-native-templates/Entitlements-iOS26-Video.plist ios/App/App/App.entitlements
           fi

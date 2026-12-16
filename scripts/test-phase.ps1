@@ -89,9 +89,12 @@ function Test-Phase4 {
     Assert-True ($pbxproj -match "BeeWebViewController\.swift") "project.pbxproj compiles BeeWebViewController.swift"
     Assert-True ($pbxproj -match "CarPlaySceneDelegate\.swift") "project.pbxproj compiles CarPlaySceneDelegate.swift"
     Assert-True ($pbxproj -match "IPHONEOS_DEPLOYMENT_TARGET = 15\.0") "Deployment target locked to iOS 15.0 (supports iOS 15-27+)"
-    $patchScript = Get-Content "scripts/patch-ios-project.ps1" -Raw
-    Assert-True ($patchScript -match "CPTemplateApplicationSceneSessionRoleApplication") "patch-ios-project.ps1 adds CarPlay scene manifest for CarPlay flavors"
-    Assert-True ($patchScript -match "EntitlementMode -ne .none.") "patch-ios-project.ps1 skips scene manifest for none (sideload) mode"
+    $carplayPlistTemplate = Get-Content "ios-native-templates/Info.plist.carplay-canvas" -Raw
+    Assert-True ($carplayPlistTemplate -match "CPTemplateApplicationSceneSessionRoleApplication") "Info.plist.carplay-canvas template has CarPlay scene manifest"
+    Assert-True ($carplayPlistTemplate -match "CarPlaySceneDelegate") "Info.plist.carplay-canvas template references CarPlaySceneDelegate"
+    Assert-True ($carplayPlistTemplate -notmatch 'UISceneStoryboardFile.*"Main"') "Info.plist.carplay-canvas template does NOT reference missing Main.storyboard"
+    $workflow = Get-Content ".github/workflows/build-unsigned-ipa.yml" -Raw
+    Assert-True ($workflow -match "Info.plist.carplay-canvas") "Workflow copies Info.plist.carplay-canvas template for CarPlay flavor"
 
 
     if (Test-Path "ios/App/App/App.entitlements") {
