@@ -4,9 +4,12 @@ import AVFoundation
 
 @objc(BeeWebViewController)
 public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-    public static let defaultHomeURL = URL(string: "https://www.youtube.com")!
+    private static let defaultHomeURLString = "https://www.youtube.com"
+    public static var defaultHomeURL: URL {
+        URL(string: defaultHomeURLString) ?? URL(string: "about:blank")!
+    }
 
-    private var webView: WKWebView!
+    private var webView: WKWebView?
     private let dockStack = UIStackView()
     private var isDockCollapsed = false
     private let collapseButton = UIButton(type: .system)
@@ -41,20 +44,22 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
         config.userContentController = userContent
 
         webView = WKWebView(frame: .zero, configuration: config)
-        webView.translatesAutoresizingMaskIntoConstraints = false
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-        webView.backgroundColor = .black
-        webView.isOpaque = false
-        webView.allowsBackForwardNavigationGestures = true
+        webView?.translatesAutoresizingMaskIntoConstraints = false
+        webView?.navigationDelegate = self
+        webView?.uiDelegate = self
+        webView?.backgroundColor = .black
+        webView?.isOpaque = false
+        webView?.allowsBackForwardNavigationGestures = true
 
-        view.addSubview(webView)
-        NSLayoutConstraint.activate([
-            webView.topAnchor.constraint(equalTo: view.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
+        if let webView = webView {
+            view.addSubview(webView)
+            NSLayoutConstraint.activate([
+                webView.topAnchor.constraint(equalTo: view.topAnchor),
+                webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            ])
+        }
     }
 
     private func setupCarPlayDock() {
@@ -66,11 +71,11 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
         dockStack.backgroundColor = UIColor(white: 0.08, alpha: 0.92)
         dockStack.layer.cornerRadius = 14
         dockStack.layer.borderWidth = 1
-        dockStack.layer.borderColor = UIColor.systemAmber.withAlphaComponent(0.6).cgColor
+        dockStack.layer.borderColor = UIColor(red: 1.0, green: 0.75, blue: 0.0, alpha: 0.6).cgColor
         dockStack.layoutMargins = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         dockStack.isLayoutMarginsRelativeArrangement = true
 
-        let homeBtn = makeDockButton(symbol: "house.fill", tint: .systemAmber, action: #selector(loadHome))
+        let homeBtn = makeDockButton(symbol: "house.fill", tint: UIColor(red: 1.0, green: 0.75, blue: 0.0, alpha: 1.0), action: #selector(loadHome))
         let backBtn = makeDockButton(symbol: "chevron.left", tint: .white, action: #selector(goBack))
         let fwdBtn  = makeDockButton(symbol: "chevron.right", tint: .white, action: #selector(goForward))
         let relBtn  = makeDockButton(symbol: "arrow.clockwise", tint: .white, action: #selector(reloadPage))
@@ -79,7 +84,7 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
 
         collapseButton.translatesAutoresizingMaskIntoConstraints = false
         collapseButton.setImage(UIImage(systemName: "eye.slash.fill"), for: .normal)
-        collapseButton.tintColor = .systemAmber
+        collapseButton.tintColor = UIColor(red: 1.0, green: 0.75, blue: 0.0, alpha: 1.0)
         collapseButton.backgroundColor = UIColor(white: 0.08, alpha: 0.92)
         collapseButton.layer.cornerRadius = 22
         collapseButton.addTarget(self, action: #selector(toggleDock), for: .touchUpInside)
@@ -109,19 +114,19 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     @objc public func loadHome() {
-        webView.load(URLRequest(url: Self.defaultHomeURL))
+        webView?.load(URLRequest(url: Self.defaultHomeURL))
     }
 
     @objc public func goBack() {
-        if webView.canGoBack { webView.goBack() }
+        if webView?.canGoBack == true { webView?.goBack() }
     }
 
     @objc public func goForward() {
-        if webView.canGoForward { webView.goForward() }
+        if webView?.canGoForward == true { webView?.goForward() }
     }
 
     @objc public func reloadPage() {
-        webView.reload()
+        webView?.reload()
     }
 
     @objc private func toggleDock() {
@@ -139,7 +144,7 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         if navigationAction.targetFrame == nil {
-            webView.load(navigationAction.request)
+            webView?.load(navigationAction.request)
         }
         return nil
     }
@@ -152,7 +157,7 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
         switch action {
         case "navigate":
             if let urlStr = body["url"] as? String, let url = URL(string: urlStr) {
-                webView.load(URLRequest(url: url))
+                webView?.load(URLRequest(url: url))
             }
         case "goBack":
             goBack()
@@ -162,7 +167,7 @@ public class BeeWebViewController: UIViewController, WKNavigationDelegate, WKUID
             reloadPage()
         case "setZoom":
             if let zoom = body["zoomPercent"] as? Double {
-                webView.pageZoom = CGFloat(zoom / 100.0)
+                webView?.pageZoom = CGFloat(zoom / 100.0)
             }
         default:
             break
