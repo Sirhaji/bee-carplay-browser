@@ -33,6 +33,7 @@
 | 4 | Native Swift CarPlay Scene & WKWebView | PASSED | 2026-12-15 | Swift files installed, Info.plist merged, deployment target 15.0 |
 | 5 | GitHub Actions Unsigned IPA Pipeline | PASSED | 2026-12-15 | Workflow built Bee-unsigned.ipa (668 KB) on macos-latest; Node.js 24, deployment target 16.0, Swift templates copied & patched |
 | 6 | Sideload Deployment & Final Release | NOT_STARTED | — | Docs and guide ready; requires physical iPhone + Sideloadly |
+| 7 | IPA Launch Crash Audit & Post-Deployment Fixes | IN_PROGRESS | 2026-12-16 | Root-caused immediate post-install crash: scene/window lifecycle conflict (SwiftUI @main + empty SceneDelegate + missing Main.storyboard + CarPlay scene declarations without entitlements). Fixed Info.plist, SceneDelegate.swift, patch-ios-project.ps1 flavor-conditional scene manifest, workflow EntitlementMode, added Phase 7 crash-audit gate. |
 
 ## 5. Connected Phase Prompts
 
@@ -81,6 +82,13 @@
 > 2. Sideload artifacts/Bee-unsigned.ipa onto the iOS 17.0.1 iPhone following docs/SIDELOAD_GUIDE.md and complete the Device Verification Matrix below.
 > 3. Tag v1.0.0 and publish the GitHub Release via `gh release create v1.0.0 artifacts/Bee-unsigned.ipa`.
 
+### Phase 7 Prompt
+> Read BEE_MASTER_PLAN.md first. Confirm Phase 6 status is PASSED before executing. Execute PHASE 7 ONLY (IPA Launch Crash Audit & Post-Deployment Fixes):
+> 1. Run `.\\scripts\\test-phase.ps1 -Phase 7` to audit the downloaded IPA for launch-crash risk factors (missing Main.storyboard reference, CarPlay scene declarations without entitlements, multiple-scenes manifest on unsigned builds).
+> 2. If any audit check fails, fix the root cause in Info.plist, SceneDelegate.swift, patch-ios-project.ps1, or the workflow, then rebuild and re-audit.
+> 3. On the physical iPhone, install via Sideloadly, trust the developer profile, and capture device console logs on launch to confirm no crash.
+> 4. Update BEE_MASTER_PLAN.md with results and mark Phase 7 as PASSED only after the app opens without crash on iOS 17.0.1.
+
 ## 6. Device & CarPlay Verification Matrix (Phase 6 Sign-Off)
 - [ ] IPA installs via Sideloadly / AltStore / Entitled Cert without crash on iOS 17.0.1
 - [ ] Opening Bee immediately loads `https://www.youtube.com` with no blank screen
@@ -123,6 +131,9 @@
   - Key fixes applied: IPHONEOS_DEPLOYMENT_TARGET raised to 16.0 (Capacitor 9.2.0 iOS 16+ API requirement), BeeWebViewController.swift uses custom amber color instead of UIColor.systemAmber, workflow copies native Swift templates & runs patch-ios-project.ps1.
   - Artifact: `artifacts/Bee-unsigned.ipa` (668,500 bytes) downloaded successfully.
   - **Status: PASSED. Phase 6 unlocked.**
+- **2026-12-16, Phase 7 (Crash Audit & Fixes):** Root-caused immediate post-install crash on iOS 17.0.1.
+  - **Root cause:** `Info.plist` declared `UIApplicationSceneManifest` with `UIWindowSceneSessionRoleApplication` → `SceneDelegate` (empty class) + `UISceneStoryboardFile = "Main"` (missing storyboard), plus `CPTemplateApplicationSceneSessionRoleApplication` (CarPlay) without entitlement on unsigned sideload builds. This caused "no root view controller at end of launch" SIGABRT.
+  - **Fixes applied:** Removed scene manifest from base Info.plist; made SceneDelegate.swift functional (UIHostingController + CapacitorView); made patch-ios-project.ps1 add scene manifest only for CarPlay flavors; fixed workflow to pass flavor-dependent EntitlementMode; added Phase 7 IPA crash-audit gate to test-phase.ps1.
 - Added React + Vite + TypeScript + Tailwind UI, responsive dock, address/search preview, history, bookmarks UI, zoom, fullscreen, and settings.
 - Added Vitest and Playwright tests.
 - **Not yet certified:** Run `npm install`, `npx playwright install chromium`, and `.\scripts\test-phase.ps1 -Phase 1` on Windows. Only mark PASSED after every check succeeds.

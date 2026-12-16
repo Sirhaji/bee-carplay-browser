@@ -49,3 +49,49 @@ if ($EntitlementMode -eq "carplay-canvas") {
 
 Set-Content -Path $pbxPath -Value $pbx -NoNewline
 Write-Host "[PASS] project.pbxproj updated (IPHONEOS_DEPLOYMENT_TARGET = 16.0)." -ForegroundColor Green
+
+# 4. Patch Info.plist: add scene manifest for CarPlay flavors (none = sideload-safe, no CarPlay scene)
+$infoPlistPath = "ios/App/App/Info.plist"
+if (-not (Test-Path $infoPlistPath)) { throw "Missing $infoPlistPath." }
+$plist = Get-Content $infoPlistPath -Raw
+
+if ($EntitlementMode -ne "none") {
+    $sceneManifest = @'
+	<key>UIApplicationSupportsMultipleScenes</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>CarPlay Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+'@
+    $anchor = "<key>LSRequiresIPhoneOS</key>"
+    if ($plist -notmatch "UIApplicationSupportsMultipleScenes") {
+        $plist = $plist.Replace($anchor, $anchor + "`n" + $sceneManifest)
+        Set-Content -Path $infoPlistPath -Value $plist -NoNewline
+        Write-Host "[PATCHED] Info.plist scene manifest added for $EntitlementMode" -ForegroundColor Green
+    }
+} else {
+    if ($plist -match "UIApplicationSupportsMultipleScenes") {
+        Write-Host "[WARN] Info.plist still contains scene manifest in none mode; sideload build may crash on launch." -ForegroundColor Yellow
+    }
+}

@@ -47,7 +47,14 @@ jobs:
         run: |
           cp ios-native-templates/BeeWebViewController.swift ios/App/App/
           cp ios-native-templates/CarPlaySceneDelegate.swift ios/App/App/
-          pwsh scripts/patch-ios-project.ps1 -EntitlementMode none
+          FLAVOR="${{ github.event.inputs.build_flavor || 'ios15-sideload' }}"
+          if [ "$FLAVOR" = "ios15-18-carplay-canvas" ]; then
+            pwsh scripts/patch-ios-project.ps1 -EntitlementMode carplay-canvas
+          elif [ "$FLAVOR" = "ios26-carplay-video" ]; then
+            pwsh scripts/patch-ios-project.ps1 -EntitlementMode carplay-video
+          else
+            pwsh scripts/patch-ios-project.ps1 -EntitlementMode none
+          fi
 
       - name: Resolve Swift Packages
         run: |
