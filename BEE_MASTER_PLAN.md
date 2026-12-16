@@ -33,7 +33,7 @@
 | 4 | Native Swift CarPlay Scene & WKWebView | PASSED | 2026-12-15 | Swift files installed, Info.plist merged, deployment target 15.0 |
 | 5 | GitHub Actions Unsigned IPA Pipeline | PASSED | 2026-12-15 | Workflow built Bee-unsigned.ipa (668 KB) on macos-latest; Node.js 24, deployment target 16.0, Swift templates copied & patched |
 | 6 | Sideload Deployment & Final Release | NOT_STARTED | — | Docs and guide ready; requires physical iPhone + Sideloadly |
-| 7 | IPA Launch Crash Audit & Post-Deployment Fixes | IN_PROGRESS | 2026-12-16 | Root-caused immediate post-install crash: scene/window lifecycle conflict (SwiftUI @main + empty SceneDelegate + missing Main.storyboard + CarPlay scene declarations without entitlements). Fixed Info.plist, SceneDelegate.swift, patch-ios-project.ps1 flavor-conditional scene manifest, workflow EntitlementMode, added Phase 7 crash-audit gate. |
+| 7 | IPA Launch Crash Audit & Post-Deployment Fixes | PASSED | 2026-12-16 | Root-caused immediate post-install crash: scene/window lifecycle conflict (SwiftUI @main + empty SceneDelegate + missing Main.storyboard + CarPlay scene declarations without entitlements). Fixed Info.plist, SceneDelegate.swift, patch-ios-project.ps1 flavor-conditional scene manifest, workflow EntitlementMode, added Phase 7 crash-audit gate. Rebuilt IPA passes Phase 7 audit — no missing storyboard, no multiple-scenes manifest, no CarPlay-without-entitlement in unsigned sideload build. |
 
 ## 5. Connected Phase Prompts
 
